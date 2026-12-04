@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MATH QUEST｜毎日のチャレンジ</title>
+<style>
+  :root{
+    --navy:#17233f; --blue:#315b91; --gold:#f4c86a; --cream:#fff9ed;
+    --paper:#fffdf8; --ink:#26324a; --muted:#68748a; --green:#25845e; --red:#bd4b4b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    background:radial-gradient(circle at 15% 10%,#38547c 0,#202f50 36%,#111b32 100%);
+    padding:20px;
+  }
+  .shell{width:min(760px,100%);margin:0 auto}
+  header{color:#fff;text-align:center;padding:10px 8px 18px}
+  .eyebrow{letter-spacing:.18em;font-size:.78rem;color:#f6d98f;font-weight:800}
+  h1{font-size:clamp(2rem,7vw,3.1rem);margin:6px 0 2px;letter-spacing:.06em}
+  .subtitle{color:#d7e0ef;margin:0}
+  .case-tag{display:inline-block;margin-top:14px;padding:7px 14px;border:1px solid #7184a5;border-radius:999px;color:#f9df9e;font-size:.88rem}
+  .panel{background:var(--paper);border:3px solid #e7d6b4;border-radius:24px;padding:clamp(18px,4vw,32px);box-shadow:0 16px 40px #07112666}
+  .intro{text-align:center}
+  .magnify{font-size:3.5rem;line-height:1.2}
+  .intro h2{margin:8px 0;font-size:1.45rem}
+  .intro p{line-height:1.8;color:var(--muted);margin:8px auto 20px;max-width:520px}
+  .rules{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 22px}
+  .student-entry{max-width:340px;margin:0 auto 18px;text-align:left}
+  .student-entry label{display:block;font-weight:800;margin-bottom:7px}
+  .student-entry input{width:100%;min-height:54px;border:2px solid #cbd5e1;border-radius:12px;padding:10px 14px;font:inherit;font-size:1.35rem;letter-spacing:.18em;text-align:center}
+  .student-entry input:focus{outline:3px solid #f4c86a;border-color:#315b91}
+  .hint{font-size:.86rem;color:var(--muted);margin:7px 0}
+  .error{color:var(--red);font-weight:700;min-height:1.5em;margin:6px 0}
+  .pill{background:#f3ead8;border-radius:999px;padding:7px 12px;font-size:.88rem;font-weight:700}
+  button{font:inherit;cursor:pointer}
+  .primary{border:0;border-radius:16px;background:var(--blue);color:#fff;font-weight:800;padding:16px 24px;min-height:56px;box-shadow:0 4px 0 #203e66;transition:transform .12s,filter .12s}
+  .primary:active{transform:translateY(3px);box-shadow:0 1px 0 #203e66}
+  .secondary{margin:14px 0 0;border:2px solid #315b91;border-radius:14px;background:#fff;color:#315b91;font-weight:800;padding:12px 20px;min-height:48px}
+  .mypage{text-align:center}
+  .mypage h2{margin:8px 0}
+  .mypage-intro{color:var(--muted);line-height:1.7}
+  .primary:focus-visible,.choice:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+  .topline{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px;font-weight:800}
+  .progress-text{color:var(--blue)}
+  .progress{height:10px;background:#e9e3d8;border-radius:99px;overflow:hidden;margin-bottom:22px}
+  .bar{height:100%;width:20%;background:linear-gradient(90deg,#315b91,#e1ad4e);transition:width .25s}
+  .topic{color:#8b6725;font-size:.86rem;font-weight:800;letter-spacing:.08em}
+  .question{font-size:clamp(1.35rem,4vw,1.8rem);font-weight:850;line-height:1.55;margin:10px 0 22px}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .choice{min-height:76px;border:2px solid #d9dfeb;background:#fff;border-radius:16px;padding:14px;font-size:1.18rem;font-weight:800;color:var(--ink);box-shadow:0 3px 0 #e4e7ed}
+  .choice:hover:not(:disabled){border-color:#6d8db8;background:#f4f8ff}
+  .choice:disabled{cursor:default;opacity:1}
+  .choice.correct{background:#e7f6ee;border-color:#54a47d;color:#176344}
+  .choice.wrong{background:#fff0ee;border-color:#d47b73;color:#963b36}
+  .feedback{margin-top:18px;border-radius:16px;padding:15px 16px;line-height:1.7;display:none}
+  .feedback.show{display:block}
+  .feedback.good{background:#e7f6ee;border:1px solid #a7d6bd}
+  .feedback.bad{background:#fff0ee;border:1px solid #e8b5af}
+  .feedback strong{display:block;font-size:1.05rem;margin-bottom:3px}
+  .action-row{display:flex;justify-content:flex-end;margin-top:18px}
+  .next{display:none}
+  .result{text-align:center}
+  .result .seal{font-size:4rem}
+  .result h2{font-size:1.8rem;margin:8px 0}
+  .score{font-size:clamp(2.3rem,8vw,3.5rem);font-weight:900;color:var(--blue);margin:10px 0}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+  .stat{background:#f3ead8;border-radius:16px;padding:16px}
+  .stat b{display:block;font-size:1.6rem;color:#805d1e}
+  .review{text-align:left;margin:20px 0}
+  .personal-record{background:#eef3fa;border:1px solid #cbd8e8;border-radius:16px;padding:16px;margin:18px 0;text-align:left}
+  .personal-record h3{margin:0 0 12px;color:var(--navy)}
+  .record-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .record-stat{background:#fff;border-radius:12px;padding:12px;text-align:center;color:var(--muted);font-size:.88rem}
+  .record-stat b{display:block;color:var(--blue);font-size:1.45rem;margin-top:3px}
+  .history-list{margin-top:12px;font-size:.9rem;line-height:1.7}
+  .history-row{border-top:1px solid #d8e1ed;padding:8px 0}
+  .storage-note{font-size:.78rem;color:var(--muted);line-height:1.5;margin:12px 0 0}
+  .review h3{font-size:1.05rem}
+  .review-item{border-top:1px solid #e8e1d5;padding:10px 0;line-height:1.6}
+  .review-item small{color:var(--muted)}
+  .admin-wrap{margin-top:18px;text-align:left}
+  .admin-note{background:#fff5dc;border:1px solid #ead39b;border-radius:12px;padding:12px;line-height:1.6;font-size:.88rem;color:#6b5526}
+  .admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+  .admin-actions button,.admin-actions label{border:2px solid #315b91;border-radius:12px;background:#fff;color:#315b91;font-weight:800;padding:11px 14px;min-height:44px;cursor:pointer}
+  .admin-table-wrap{overflow-x:auto;margin-top:14px}
+  .admin-table{width:100%;border-collapse:collapse;font-size:.88rem;background:#fff}
+  .admin-table th,.admin-table td{border-bottom:1px solid #e3e8ef;padding:9px 7px;text-align:center;white-space:nowrap}
+  .admin-table th{background:#eef3fa;color:#26324a}
+  .admin-empty{color:var(--muted);padding:18px;text-align:center}
+  .hidden{display:none!important}
+  footer{text-align:center;color:#c6d0e2;font-size:.78rem;padding:16px 8px}
+  @media(max-width:520px){
+    body{padding:12px}
+    .panel{border-radius:20px}
+    .choices{grid-template-columns:1fr;gap:10px}
+    .choice{min-height:64px}
+    .topline{font-size:.9rem}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="eyebrow">MATH QUEST : DAILY MISSION</div>
+    <h1>毎日のチャレンジ</h1>
+    <p class="subtitle">ひらめきと計算力で、謎を解き明かせ！</p>
+    <div class="case-tag">🔎 CASE FILE 001｜消えた暗号のカギ</div>
+  </header>
+
+  <main class="panel">
+    <section id="start-screen" class="intro">
+      <div class="magnify">🕵️‍♀️</div>
+      <h2>探偵団への挑戦状</h2>
+      <p>事件を解決するカギは、きみの計算力！<br>200問の問題データから、5つの分野のミッションに1問ずつ挑戦しよう。</p>
+      <div class="rules">
+        <span class="pill">全5問・4択</span>
+        <span class="pill">200問からランダム出題</span>
+        <span class="pill">1問正解で10ポイント</span>
+        <span class="pill">まちがえても解説つき</span>
+      </div>
+      <div class="student-entry">
+        <label for="student-code">きみの4桁コードを入力しよう</label>
+        <input id="student-code" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="例：1101" aria-describedby="code-hint code-error">
+        <p class="hint" id="code-hint">例：1年1組1番 → 1101（学年・組・番号）</p>
+        <p class="error" id="code-error" role="alert"></p>
+      </div>
+      <button class="primary" id="start-btn">捜査を開始する ▶</button><br>
+      <button class="secondary" id="mypage-open-btn">📚 マイページを見る</button><br>
+    </section>
+
+    <section id="mypage-screen" class="mypage hidden">
+      <div class="magnify">📚</div>
+      <h2>きみの冒険記録</h2>
+      <p class="mypage-intro">挑戦の成果を確認しよう！<br>挑戦者コード：<strong id="mypage-code"></strong></p>
+      <div class="record-grid">
+        <div class="record-stat">累計ポイント<b id="mypage-total">0 pt</b></div>
+        <div class="record-stat">挑戦回数<b id="mypage-count">0 回</b></div>
+        <div class="record-stat">連続満点<b id="mypage-streak">0 回</b></div>
+        <div class="record-stat">最高記録<b id="mypage-best">0 / 5</b></div>
+      </div>
+      <div class="personal-record" style="text-align:left">
+        <h3>🗂️ 挑戦履歴</h3>
+        <div class="history-list" id="mypage-history"></div>
+        <p class="storage-note">※記録はこの端末・このブラウザ内に保存されています。</p>
+      </div>
+      <button class="primary" id="mypage-back-btn">もどる</button>
+    </section>
+
+
+    <section id="quiz-screen" class="hidden" aria-live="polite">
+      <div class="topline">
+        <span class="progress-text" id="progress-label">QUESTION 1 / 5</span>
+        <span>⭐ <span id="live-points">0</span> pt</span>
+      </div>
+      <div class="progress"><div class="bar" id="progress-bar"></div></div>
+      <div class="topic" id="topic">MISSION 01｜整数のかけ算</div>
+      <div class="question" id="question">問題文</div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      <div class="action-row"><button class="primary next" id="next-btn">次の問題へ ▶</button></div>
+    </section>
+
+    <section id="result-screen" class="result hidden">
+      <div class="seal">🏆</div>
+      <h2>捜査終了！</h2>
+      <p id="result-message">よくがんばった！</p>
+      <p>挑戦者コード：<strong id="result-student-code"></strong></p>
+      <div class="score"><span id="correct-count">0</span> / 5 問正解</div>
+      <div class="stats">
+        <div class="stat">獲得ポイント<b>⭐ <span id="earned-points">0</span> pt</b></div>
+        <div class="stat">正答率<b><span id="accuracy">0</span>%</b></div>
+      </div>
+      <div class="personal-record">
+        <h3>📚 きみの冒険記録</h3>
+        <div class="record-grid">
+          <div class="record-stat">累計ポイント<b id="total-points">0 pt</b></div>
+          <div class="record-stat">挑戦回数<b id="challenge-count">0 回</b></div>
+          <div class="record-stat">連続満点<b id="perfect-streak">0 回</b></div>
+          <div class="record-stat">これまでの最高記録<b id="best-score">0 / 5</b></div>
+        </div>
+        <div class="history-list" id="history-list"></div>
+        <p class="storage-note">※記録はこの端末・このブラウザ内に保存されます。別の端末とは共有されず、ブラウザのデータ消去などで消えることがあります。</p>
+      </div>
+      <div class="review">
+        <h3>📁 今回の捜査記録</h3>
+        <div id="review-list"></div>
+      </div>
+      <button class="secondary" id="mypage-result-btn">📚 マイページを見る</button><br>
+      <button class="primary" id="retry-btn">もう一度挑戦する ↻</button>
+    </section>
+  </main>
+  <footer>※ 基礎レベル200問から毎回ランダムに出題します。ポイント・記録は、この画面内だけで管理されます。</footer>
+</div>
+
+<script>
+const questionBank = [{"id":"MQ001","category":"整数のかけ算","topic":"整数のかけ算","question":"18 × 5 の答えはどれ？","choices":["95","85","90","108"],"answer":2,"explanation":"18 × 5 = 90 だよ。"},{"id":"MQ002","category":"整数のかけ算","topic":"整数のかけ算","question":"20 × 4 の答えはどれ？","choices":["80","60","76","84"],"answer":0,"explanation":"20 × 4 = 80 だよ。"},{"id":"MQ003","category":"整数のかけ算","topic":"整数のかけ算","question":"17 × 2 の答えはどれ？","choices":["32","17","36","34"],"answer":3,"explanation":"17 × 2 = 34 だよ。"},{"id":"MQ004","category":"整数のかけ算","topic":"整数のかけ算","question":"14 × 7 の答えはどれ？","choices":["98","105","84","112"],"answer":0,"explanation":"14 × 7 = 98 だよ。"},{"id":"MQ005","category":"整数のかけ算","topic":"整数のかけ算","question":"11 × 6 の答えはどれ？","choices":["77","66","55","60"],"answer":1,"explanation":"11 × 6 = 66 だよ。"},{"id":"MQ006","category":"整数のかけ算","topic":"整数のかけ算","question":"9 × 4 の答えはどれ？","choices":["40","32","27","36"],"answer":3,"explanation":"9 × 4 = 36 だよ。"},{"id":"MQ007","category":"整数のかけ算","topic":"整数のかけ算","question":"18 × 4 の答えはどれ？","choices":["76","72","68","90"],"answer":1,"explanation":"18 × 4 = 72 だよ。"},{"id":"MQ008","category":"整数のかけ算","topic":"整数のかけ算","question":"8 × 7 の答えはどれ？","choices":["56","48","64","63"],"answer":0,"explanation":"8 × 7 = 56 だよ。"},{"id":"MQ009","category":"整数のかけ算","topic":"整数のかけ算","question":"15 × 2 の答えはどれ？","choices":["15","45","30","28"],"answer":2,"explanation":"15 × 2 = 30 だよ。"},{"id":"MQ010","category":"整数のかけ算","topic":"整数のかけ算","question":"8 × 2 の答えはどれ？","choices":["18","14","24","16"],"answer":3,"explanation":"8 × 2 = 16 だよ。"},{"id":"MQ011","category":"整数のかけ算","topic":"整数のかけ算","question":"15 × 3 の答えはどれ？","choices":["45","42","48","30"],"answer":0,"explanation":"15 × 3 = 45 だよ。"},{"id":"MQ012","category":"整数のかけ算","topic":"整数のかけ算","question":"16 × 2 の答えはどれ？","choices":["32","48","30","16"],"answer":0,"explanation":"16 × 2 = 32 だよ。"},{"id":"MQ013","category":"整数のかけ算","topic":"整数のかけ算","question":"18 × 8 の答えはどれ？","choices":["152","136","144","162"],"answer":2,"explanation":"18 × 8 = 144 だよ。"},{"id":"MQ014","category":"整数のかけ算","topic":"整数のかけ算","question":"3 × 8 の答えはどれ？","choices":["16","32","21","24"],"answer":3,"explanation":"3 × 8 = 24 だよ。"},{"id":"MQ015","category":"整数のかけ算","topic":"整数のかけ算","question":"13 × 7 の答えはどれ？","choices":["91","78","84","104"],"answer":0,"explanation":"13 × 7 = 91 だよ。"},{"id":"MQ016","category":"整数のかけ算","topic":"整数のかけ算","question":"8 × 9 の答えはどれ？","choices":["81","72","64","63"],"answer":1,"explanation":"8 × 9 = 72 だよ。"},{"id":"MQ017","category":"整数のかけ算","topic":"整数のかけ算","question":"3 × 3 の答えはどれ？","choices":["9","12","10","6"],"answer":0,"explanation":"3 × 3 = 9 だよ。"},{"id":"MQ018","category":"整数のかけ算","topic":"整数のかけ算","question":"13 × 6 の答えはどれ？","choices":["84","72","65","78"],"answer":3,"explanation":"13 × 6 = 78 だよ。"},{"id":"MQ019","category":"整数のかけ算","topic":"整数のかけ算","question":"5 × 9 の答えはどれ？","choices":["54","40","36","45"],"answer":3,"explanation":"5 × 9 = 45 だよ。"},{"id":"MQ020","category":"整数のかけ算","topic":"整数のかけ算","question":"20 × 9 の答えはどれ？","choices":["189","171","180","200"],"answer":2,"explanation":"20 × 9 = 180 だよ。"},{"id":"MQ021","category":"整数のかけ算","topic":"整数のかけ算","question":"12 × 9 の答えはどれ？","choices":["108","96","99","117"],"answer":0,"explanation":"12 × 9 = 108 だよ。"},{"id":"MQ022","category":"整数のかけ算","topic":"整数のかけ算","question":"17 × 4 の答えはどれ？","choices":["68","85","64","51"],"answer":0,"explanation":"17 × 4 = 68 だよ。"},{"id":"MQ023","category":"整数のかけ算","topic":"整数のかけ算","question":"15 × 5 の答えはどれ？","choices":["70","75","80","60"],"answer":1,"explanation":"15 × 5 = 75 だよ。"},{"id":"MQ024","category":"整数のかけ算","topic":"整数のかけ算","question":"3 × 7 の答えはどれ？","choices":["24","28","14","21"],"answer":3,"explanation":"3 × 7 = 21 だよ。"},{"id":"MQ025","category":"整数のかけ算","topic":"整数のかけ算","question":"9 × 2 の答えはどれ？","choices":["18","20","9","27"],"answer":0,"explanation":"9 × 2 = 18 だよ。"},{"id":"MQ026","category":"整数のかけ算","topic":"整数のかけ算","question":"7 × 9 の答えはどれ？","choices":["72","63","70","56"],"answer":1,"explanation":"7 × 9 = 63 だよ。"},{"id":"MQ027","category":"整数のかけ算","topic":"整数のかけ算","question":"18 × 7 の答えはどれ？","choices":["144","108","126","133"],"answer":2,"explanation":"18 × 7 = 126 だよ。"},{"id":"MQ028","category":"整数のかけ算","topic":"整数のかけ算","question":"17 × 6 の答えはどれ？","choices":["96","102","119","85"],"answer":1,"explanation":"17 × 6 = 102 だよ。"},{"id":"MQ029","category":"整数のかけ算","topic":"整数のかけ算","question":"8 × 8 の答えはどれ？","choices":["65","56","72","64"],"answer":3,"explanation":"8 × 8 = 64 だよ。"},{"id":"MQ030","category":"整数のかけ算","topic":"整数のかけ算","question":"15 × 4 の答えはどれ？","choices":["75","45","60","64"],"answer":2,"explanation":"15 × 4 = 60 だよ。"},{"id":"MQ031","category":"整数のかけ算","topic":"整数のかけ算","question":"12 × 3 の答えはどれ？","choices":["39","36","33","24"],"answer":1,"explanation":"12 × 3 = 36 だよ。"},{"id":"MQ032","category":"整数のかけ算","topic":"整数のかけ算","question":"7 × 5 の答えはどれ？","choices":["40","28","35","30"],"answer":2,"explanation":"7 × 5 = 35 だよ。"},{"id":"MQ033","category":"整数のかけ算","topic":"整数のかけ算","question":"14 × 9 の答えはどれ？","choices":["126","117","140","135"],"answer":0,"explanation":"14 × 9 = 126 だよ。"},{"id":"MQ034","category":"整数のかけ算","topic":"整数のかけ算","question":"6 × 8 の答えはどれ？","choices":["42","40","48","56"],"answer":2,"explanation":"6 × 8 = 48 だよ。"},{"id":"MQ035","category":"整数のかけ算","topic":"整数のかけ算","question":"18 × 3 の答えはどれ？","choices":["57","36","54","72"],"answer":2,"explanation":"18 × 3 = 54 だよ。"},{"id":"MQ036","category":"整数のかけ算","topic":"整数のかけ算","question":"5 × 5 の答えはどれ？","choices":["20","25","30","26"],"answer":1,"explanation":"5 × 5 = 25 だよ。"},{"id":"MQ037","category":"整数のかけ算","topic":"整数のかけ算","question":"4 × 8 の答えはどれ？","choices":["24","32","28","40"],"answer":1,"explanation":"4 × 8 = 32 だよ。"},{"id":"MQ038","category":"整数のかけ算","topic":"整数のかけ算","question":"16 × 3 の答えはどれ？","choices":["48","45","51","32"],"answer":0,"explanation":"16 × 3 = 48 だよ。"},{"id":"MQ039","category":"整数のかけ算","topic":"整数のかけ算","question":"10 × 2 の答えはどれ？","choices":["10","22","30","20"],"answer":3,"explanation":"10 × 2 = 20 だよ。"},{"id":"MQ040","category":"整数のかけ算","topic":"整数のかけ算","question":"13 × 3 の答えはどれ？","choices":["39","42","52","36"],"answer":0,"explanation":"13 × 3 = 39 だよ。"},{"id":"MQ041","category":"整数のわり算","topic":"整数のわり算","question":"44 ÷ 11 の答えはどれ？","choices":["3","2","4","5"],"answer":2,"explanation":"11 × 4 = 44 だから、44 ÷ 11 = 4 だよ。"},{"id":"MQ042","category":"整数のわり算","topic":"整数のわり算","question":"108 ÷ 12 の答えはどれ？","choices":["8","9","10","11"],"answer":1,"explanation":"12 × 9 = 108 だから、108 ÷ 12 = 9 だよ。"},{"id":"MQ043","category":"整数のわり算","topic":"整数のわり算","question":"28 ÷ 4 の答えはどれ？","choices":["6","7","8","5"],"answer":1,"explanation":"4 × 7 = 28 だから、28 ÷ 4 = 7 だよ。"},{"id":"MQ044","category":"整数のわり算","topic":"整数のわり算","question":"60 ÷ 5 の答えはどれ？","choices":["13","10","12","14"],"answer":2,"explanation":"5 × 12 = 60 だから、60 ÷ 5 = 12 だよ。"},{"id":"MQ045","category":"整数のわり算","topic":"整数のわり算","question":"84 ÷ 7 の答えはどれ？","choices":["12","10","14","11"],"answer":0,"explanation":"7 × 12 = 84 だから、84 ÷ 7 = 12 だよ。"},{"id":"MQ046","category":"整数のわり算","topic":"整数のわり算","question":"36 ÷ 4 の答えはどれ？","choices":["11","9","7","8"],"answer":1,"explanation":"4 × 9 = 36 だから、36 ÷ 4 = 9 だよ。"},{"id":"MQ047","category":"整数のわり算","topic":"整数のわり算","question":"30 ÷ 5 の答えはどれ？","choices":["5","4","6","7"],"answer":2,"explanation":"5 × 6 = 30 だから、30 ÷ 5 = 6 だよ。"},{"id":"MQ048","category":"整数のわり算","topic":"整数のわり算","question":"18 ÷ 6 の答えはどれ？","choices":["2","5","3","4"],"answer":2,"explanation":"6 × 3 = 18 だから、18 ÷ 6 = 3 だよ。"},{"id":"MQ049","category":"整数のわり算","topic":"整数のわり算","question":"96 ÷ 8 の答えはどれ？","choices":["14","12","13","11"],"answer":1,"explanation":"8 × 12 = 96 だから、96 ÷ 8 = 12 だよ。"},{"id":"MQ050","category":"整数のわり算","topic":"整数のわり算","question":"50 ÷ 10 の答えはどれ？","choices":["3","5","4","6"],"answer":1,"explanation":"10 × 5 = 50 だから、50 ÷ 10 = 5 だよ。"},{"id":"MQ051","category":"整数のわり算","topic":"整数のわり算","question":"21 ÷ 3 の答えはどれ？","choices":["6","7","9","8"],"answer":1,"explanation":"3 × 7 = 21 だから、21 ÷ 3 = 7 だよ。"},{"id":"MQ052","category":"整数のわり算","topic":"整数のわり算","question":"16 ÷ 8 の答えはどれ？","choices":["1","0","2","3"],"answer":2,"explanation":"8 × 2 = 16 だから、16 ÷ 8 = 2 だよ。"},{"id":"MQ053","category":"整数のわり算","topic":"整数のわり算","question":"24 ÷ 12 の答えはどれ？","choices":["1","2","0","4"],"answer":1,"explanation":"12 × 2 = 24 だから、24 ÷ 12 = 2 だよ。"},{"id":"MQ054","category":"整数のわり算","topic":"整数のわり算","question":"49 ÷ 7 の答えはどれ？","choices":["8","7","6","9"],"answer":1,"explanation":"7 × 7 = 49 だから、49 ÷ 7 = 7 だよ。"},{"id":"MQ055","category":"整数のわり算","topic":"整数のわり算","question":"48 ÷ 6 の答えはどれ？","choices":["9","7","8","6"],"answer":2,"explanation":"6 × 8 = 48 だから、48 ÷ 6 = 8 だよ。"},{"id":"MQ056","category":"整数のわり算","topic":"整数のわり算","question":"144 ÷ 12 の答えはどれ？","choices":["11","10","12","14"],"answer":2,"explanation":"12 × 12 = 144 だから、144 ÷ 12 = 12 だよ。"},{"id":"MQ057","category":"整数のわり算","topic":"整数のわり算","question":"20 ÷ 2 の答えはどれ？","choices":["11","8","10","12"],"answer":2,"explanation":"2 × 10 = 20 だから、20 ÷ 2 = 10 だよ。"},{"id":"MQ058","category":"整数のわり算","topic":"整数のわり算","question":"20 ÷ 10 の答えはどれ？","choices":["4","1","0","2"],"answer":3,"explanation":"10 × 2 = 20 だから、20 ÷ 10 = 2 だよ。"},{"id":"MQ059","category":"整数のわり算","topic":"整数のわり算","question":"80 ÷ 8 の答えはどれ？","choices":["12","8","9","10"],"answer":3,"explanation":"8 × 10 = 80 だから、80 ÷ 8 = 10 だよ。"},{"id":"MQ060","category":"整数のわり算","topic":"整数のわり算","question":"121 ÷ 11 の答えはどれ？","choices":["11","9","10","13"],"answer":0,"explanation":"11 × 11 = 121 だから、121 ÷ 11 = 11 だよ。"},{"id":"MQ061","category":"整数のわり算","topic":"整数のわり算","question":"30 ÷ 6 の答えはどれ？","choices":["4","3","5","6"],"answer":2,"explanation":"6 × 5 = 30 だから、30 ÷ 6 = 5 だよ。"},{"id":"MQ062","category":"整数のわり算","topic":"整数のわり算","question":"36 ÷ 3 の答えはどれ？","choices":["11","12","14","13"],"answer":1,"explanation":"3 × 12 = 36 だから、36 ÷ 3 = 12 だよ。"},{"id":"MQ063","category":"整数のわり算","topic":"整数のわり算","question":"8 ÷ 2 の答えはどれ？","choices":["6","5","3","4"],"answer":3,"explanation":"2 × 4 = 8 だから、8 ÷ 2 = 4 だよ。"},{"id":"MQ064","category":"整数のわり算","topic":"整数のわり算","question":"60 ÷ 10 の答えはどれ？","choices":["4","5","6","7"],"answer":2,"explanation":"10 × 6 = 60 だから、60 ÷ 10 = 6 だよ。"},{"id":"MQ065","category":"整数のわり算","topic":"整数のわり算","question":"54 ÷ 9 の答えはどれ？","choices":["7","6","8","5"],"answer":1,"explanation":"9 × 6 = 54 だから、54 ÷ 9 = 6 だよ。"},{"id":"MQ066","category":"整数のわり算","topic":"整数のわり算","question":"120 ÷ 10 の答えはどれ？","choices":["13","14","12","11"],"answer":2,"explanation":"10 × 12 = 120 だから、120 ÷ 10 = 12 だよ。"},{"id":"MQ067","category":"整数のわり算","topic":"整数のわり算","question":"72 ÷ 9 の答えはどれ？","choices":["8","10","6","7"],"answer":0,"explanation":"9 × 8 = 72 だから、72 ÷ 9 = 8 だよ。"},{"id":"MQ068","category":"整数のわり算","topic":"整数のわり算","question":"60 ÷ 6 の答えはどれ？","choices":["11","9","8","10"],"answer":3,"explanation":"6 × 10 = 60 だから、60 ÷ 6 = 10 だよ。"},{"id":"MQ069","category":"整数のわり算","topic":"整数のわり算","question":"110 ÷ 11 の答えはどれ？","choices":["10","12","8","11"],"answer":0,"explanation":"11 × 10 = 110 だから、110 ÷ 11 = 10 だよ。"},{"id":"MQ070","category":"整数のわり算","topic":"整数のわり算","question":"20 ÷ 4 の答えはどれ？","choices":["5","4","6","3"],"answer":0,"explanation":"4 × 5 = 20 だから、20 ÷ 4 = 5 だよ。"},{"id":"MQ071","category":"整数のわり算","topic":"整数のわり算","question":"44 ÷ 4 の答えはどれ？","choices":["11","10","9","13"],"answer":0,"explanation":"4 × 11 = 44 だから、44 ÷ 4 = 11 だよ。"},{"id":"MQ072","category":"整数のわり算","topic":"整数のわり算","question":"55 ÷ 11 の答えはどれ？","choices":["4","3","5","7"],"answer":2,"explanation":"11 × 5 = 55 だから、55 ÷ 11 = 5 だよ。"},{"id":"MQ073","category":"整数のわり算","topic":"整数のわり算","question":"40 ÷ 5 の答えはどれ？","choices":["8","7","9","10"],"answer":0,"explanation":"5 × 8 = 40 だから、40 ÷ 5 = 8 だよ。"},{"id":"MQ074","category":"整数のわり算","topic":"整数のわり算","question":"88 ÷ 11 の答えはどれ？","choices":["10","6","8","7"],"answer":2,"explanation":"11 × 8 = 88 だから、88 ÷ 11 = 8 だよ。"},{"id":"MQ075","category":"整数のわり算","topic":"整数のわり算","question":"32 ÷ 8 の答えはどれ？","choices":["4","5","2","3"],"answer":0,"explanation":"8 × 4 = 32 だから、32 ÷ 8 = 4 だよ。"},{"id":"MQ076","category":"整数のわり算","topic":"整数のわり算","question":"24 ÷ 4 の答えはどれ？","choices":["8","6","7","4"],"answer":1,"explanation":"4 × 6 = 24 だから、24 ÷ 4 = 6 だよ。"},{"id":"MQ077","category":"整数のわり算","topic":"整数のわり算","question":"6 ÷ 2 の答えはどれ？","choices":["3","4","2","1"],"answer":0,"explanation":"2 × 3 = 6 だから、6 ÷ 2 = 3 だよ。"},{"id":"MQ078","category":"整数のわり算","topic":"整数のわり算","question":"99 ÷ 9 の答えはどれ？","choices":["10","11","13","12"],"answer":1,"explanation":"9 × 11 = 99 だから、99 ÷ 9 = 11 だよ。"},{"id":"MQ079","category":"整数のわり算","topic":"整数のわり算","question":"10 ÷ 2 の答えはどれ？","choices":["5","3","7","4"],"answer":0,"explanation":"2 × 5 = 10 だから、10 ÷ 2 = 5 だよ。"},{"id":"MQ080","category":"整数のわり算","topic":"整数のわり算","question":"72 ÷ 8 の答えはどれ？","choices":["11","8","9","7"],"answer":2,"explanation":"8 × 9 = 72 だから、72 ÷ 8 = 9 だよ。"},{"id":"MQ081","category":"小数の計算","topic":"小数の計算","question":"9.8 - 8.6 の答えはどれ？","choices":["1.1","1.3","1.2","1.7"],"answer":2,"explanation":"9.8 - 8.6 = 1.2 だよ。"},{"id":"MQ082","category":"小数の計算","topic":"小数の計算","question":"1.6 × 4.0 の答えはどれ？","choices":["6.4","6.3","5.4","5.9"],"answer":0,"explanation":"1.6 × 4.0 = 6.4 だよ。"},{"id":"MQ083","category":"小数の計算","topic":"小数の計算","question":"6.6 ÷ 2.0 の答えはどれ？","choices":["3.4","2.8","3.2","3.3"],"answer":3,"explanation":"6.6 ÷ 2.0 = 3.3 だよ。"},{"id":"MQ084","category":"小数の計算","topic":"小数の計算","question":"5.4 + 4.0 の答えはどれ？","choices":["8.9","9.4","9.5","10.4"],"answer":1,"explanation":"5.4 + 4.0 = 9.4 だよ。"},{"id":"MQ085","category":"小数の計算","topic":"小数の計算","question":"2.2 × 5.0 の答えはどれ？","choices":["11.5","11.0","12.0","10.9"],"answer":1,"explanation":"2.2 × 5.0 = 11.0 だよ。"},{"id":"MQ086","category":"小数の計算","topic":"小数の計算","question":"3.5 + 4.1 の答えはどれ？","choices":["8.6","7.6","8.1","6.6"],"answer":1,"explanation":"3.5 + 4.1 = 7.6 だよ。"},{"id":"MQ087","category":"小数の計算","topic":"小数の計算","question":"6.7 - 5.6 の答えはどれ？","choices":["1.0","1.1","1.2","0.1"],"answer":1,"explanation":"6.7 - 5.6 = 1.1 だよ。"},{"id":"MQ088","category":"小数の計算","topic":"小数の計算","question":"4.8 × 2.0 の答えはどれ？","choices":["9.1","10.1","9.6","10.6"],"answer":2,"explanation":"4.8 × 2.0 = 9.6 だよ。"},{"id":"MQ089","category":"小数の計算","topic":"小数の計算","question":"5.1 + 1.4 の答えはどれ？","choices":["6.6","6.0","6.5","7.5"],"answer":2,"explanation":"5.1 + 1.4 = 6.5 だよ。"},{"id":"MQ090","category":"小数の計算","topic":"小数の計算","question":"5.5 - 2.8 の答えはどれ？","choices":["3.7","3.2","2.7","2.8"],"answer":2,"explanation":"5.5 - 2.8 = 2.7 だよ。"},{"id":"MQ091","category":"小数の計算","topic":"小数の計算","question":"3.3 × 5.0 の答えはどれ？","choices":["15.5","17.0","16.5","16.4"],"answer":2,"explanation":"3.3 × 5.0 = 16.5 だよ。"},{"id":"MQ092","category":"小数の計算","topic":"小数の計算","question":"14.8 ÷ 4.0 の答えはどれ？","choices":["4.7","3.7","3.2","2.7"],"answer":1,"explanation":"14.8 ÷ 4.0 = 3.7 だよ。"},{"id":"MQ093","category":"小数の計算","topic":"小数の計算","question":"4.8 × 2.0 の答えはどれ？","choices":["8.6","9.6","9.5","10.6"],"answer":1,"explanation":"4.8 × 2.0 = 9.6 だよ。"},{"id":"MQ094","category":"小数の計算","topic":"小数の計算","question":"10.5 ÷ 5.0 の答えはどれ？","choices":["1.6","3.1","2.1","1.1"],"answer":2,"explanation":"10.5 ÷ 5.0 = 2.1 だよ。"},{"id":"MQ095","category":"小数の計算","topic":"小数の計算","question":"6.6 + 2.1 の答えはどれ？","choices":["8.7","8.6","9.2","9.7"],"answer":0,"explanation":"6.6 + 2.1 = 8.7 だよ。"},{"id":"MQ096","category":"小数の計算","topic":"小数の計算","question":"5.4 + 1.3 の答えはどれ？","choices":["6.6","6.8","6.7","7.7"],"answer":2,"explanation":"5.4 + 1.3 = 6.7 だよ。"},{"id":"MQ097","category":"小数の計算","topic":"小数の計算","question":"1.8 × 5.0 の答えはどれ？","choices":["9.0","9.5","9.1","8.5"],"answer":0,"explanation":"1.8 × 5.0 = 9.0 だよ。"},{"id":"MQ098","category":"小数の計算","topic":"小数の計算","question":"5.8 - 2.2 の答えはどれ？","choices":["3.5","4.1","3.6","4.6"],"answer":2,"explanation":"5.8 - 2.2 = 3.6 だよ。"},{"id":"MQ099","category":"小数の計算","topic":"小数の計算","question":"3.7 - 3.3 の答えはどれ？","choices":["0.4","0.5","0.9","1.4"],"answer":0,"explanation":"3.7 - 3.3 = 0.4 だよ。"},{"id":"MQ100","category":"小数の計算","topic":"小数の計算","question":"6.0 ÷ 2.0 の答えはどれ？","choices":["3.0","2.5","3.5","4.0"],"answer":0,"explanation":"6.0 ÷ 2.0 = 3.0 だよ。"},{"id":"MQ101","category":"小数の計算","topic":"小数の計算","question":"7.6 + 3.1 の答えはどれ？","choices":["10.7","10.2","11.2","10.8"],"answer":0,"explanation":"7.6 + 3.1 = 10.7 だよ。"},{"id":"MQ102","category":"小数の計算","topic":"小数の計算","question":"2.1 + 3.8 の答えはどれ？","choices":["6.0","5.4","5.9","6.4"],"answer":2,"explanation":"2.1 + 3.8 = 5.9 だよ。"},{"id":"MQ103","category":"小数の計算","topic":"小数の計算","question":"4.7 - 3.6 の答えはどれ？","choices":["0.1","0.6","1.1","2.1"],"answer":2,"explanation":"4.7 - 3.6 = 1.1 だよ。"},{"id":"MQ104","category":"小数の計算","topic":"小数の計算","question":"9.3 - 4.5 の答えはどれ？","choices":["5.3","4.7","4.8","4.3"],"answer":2,"explanation":"9.3 - 4.5 = 4.8 だよ。"},{"id":"MQ105","category":"小数の計算","topic":"小数の計算","question":"16.5 ÷ 5.0 の答えはどれ？","choices":["3.2","3.3","2.8","3.8"],"answer":1,"explanation":"16.5 ÷ 5.0 = 3.3 だよ。"},{"id":"MQ106","category":"小数の計算","topic":"小数の計算","question":"16.8 ÷ 4.0 の答えはどれ？","choices":["4.2","5.2","3.7","4.7"],"answer":0,"explanation":"16.8 ÷ 4.0 = 4.2 だよ。"},{"id":"MQ107","category":"小数の計算","topic":"小数の計算","question":"3.6 × 4.0 の答えはどれ？","choices":["14.4","15.4","14.5","13.9"],"answer":0,"explanation":"3.6 × 4.0 = 14.4 だよ。"},{"id":"MQ108","category":"小数の計算","topic":"小数の計算","question":"2.0 + 4.9 の答えはどれ？","choices":["5.9","6.9","6.8","6.4"],"answer":1,"explanation":"2.0 + 4.9 = 6.9 だよ。"},{"id":"MQ109","category":"小数の計算","topic":"小数の計算","question":"8.5 + 1.1 の答えはどれ？","choices":["10.6","8.6","9.6","9.7"],"answer":2,"explanation":"8.5 + 1.1 = 9.6 だよ。"},{"id":"MQ110","category":"小数の計算","topic":"小数の計算","question":"7.8 - 5.0 の答えはどれ？","choices":["2.8","2.7","2.3","3.3"],"answer":0,"explanation":"7.8 - 5.0 = 2.8 だよ。"},{"id":"MQ111","category":"小数の計算","topic":"小数の計算","question":"5.5 + 2.6 の答えはどれ？","choices":["8.6","8.1","7.1","7.6"],"answer":1,"explanation":"5.5 + 2.6 = 8.1 だよ。"},{"id":"MQ112","category":"小数の計算","topic":"小数の計算","question":"2.8 + 4.3 の答えはどれ？","choices":["6.6","7.1","7.0","8.1"],"answer":1,"explanation":"2.8 + 4.3 = 7.1 だよ。"},{"id":"MQ113","category":"小数の計算","topic":"小数の計算","question":"4.0 + 4.7 の答えはどれ？","choices":["7.7","8.7","9.7","8.8"],"answer":1,"explanation":"4.0 + 4.7 = 8.7 だよ。"},{"id":"MQ114","category":"小数の計算","topic":"小数の計算","question":"16.0 ÷ 5.0 の答えはどれ？","choices":["3.1","3.2","4.2","2.7"],"answer":1,"explanation":"16.0 ÷ 5.0 = 3.2 だよ。"},{"id":"MQ115","category":"小数の計算","topic":"小数の計算","question":"3.3 - 2.4 の答えはどれ？","choices":["0.9","1.9","1.0","-0.1"],"answer":0,"explanation":"3.3 - 2.4 = 0.9 だよ。"},{"id":"MQ116","category":"小数の計算","topic":"小数の計算","question":"7.9 - 3.5 の答えはどれ？","choices":["4.3","4.4","4.5","4.9"],"answer":1,"explanation":"7.9 - 3.5 = 4.4 だよ。"},{"id":"MQ117","category":"小数の計算","topic":"小数の計算","question":"5.9 - 1.1 の答えはどれ？","choices":["4.8","5.3","4.9","4.7"],"answer":0,"explanation":"5.9 - 1.1 = 4.8 だよ。"},{"id":"MQ118","category":"小数の計算","topic":"小数の計算","question":"7.5 + 3.0 の答えはどれ？","choices":["11.5","10.5","10.4","11.0"],"answer":1,"explanation":"7.5 + 3.0 = 10.5 だよ。"},{"id":"MQ119","category":"小数の計算","topic":"小数の計算","question":"8.5 - 3.0 の答えはどれ？","choices":["5.4","6.5","5.6","5.5"],"answer":3,"explanation":"8.5 - 3.0 = 5.5 だよ。"},{"id":"MQ120","category":"小数の計算","topic":"小数の計算","question":"6.4 + 4.1 の答えはどれ？","choices":["10.5","9.5","11.5","10.6"],"answer":0,"explanation":"6.4 + 4.1 = 10.5 だよ。"},{"id":"MQ121","category":"分数の計算","topic":"分数の計算","question":"7/12 - 2/5 の答えはどれ？","choices":["-1/15","-19/60","11/60","41/60"],"answer":2,"explanation":"7/12 - 2/5 = 11/60 だよ。"},{"id":"MQ122","category":"分数の計算","topic":"分数の計算","question":"7/12 ÷ 1/2 の答えはどれ？","choices":["5/3","31/24","7/6","2/3"],"answer":2,"explanation":"7/12 ÷ 1/2 = 7/6 だよ。"},{"id":"MQ123","category":"分数の計算","topic":"分数の計算","question":"1/4 ÷ 1/4 の答えはどれ？","choices":["3/2","3/4","1","7/8"],"answer":2,"explanation":"1/4 ÷ 1/4 = 1 だよ。"},{"id":"MQ124","category":"分数の計算","topic":"分数の計算","question":"7/10 + 2/3 の答えはどれ？","choices":["41/30","28/15","179/120","149/120"],"answer":0,"explanation":"7/10 + 2/3 = 41/30 だよ。"},{"id":"MQ125","category":"分数の計算","topic":"分数の計算","question":"7/12 × 1/6 の答えはどれ？","choices":["-11/72","25/72","7/72","-29/72"],"answer":2,"explanation":"7/12 × 1/6 = 7/72 だよ。"},{"id":"MQ126","category":"分数の計算","topic":"分数の計算","question":"1/2 - 1/3 の答えはどれ？","choices":["7/24","1/6","-1/3","1/24"],"answer":1,"explanation":"1/2 - 1/3 = 1/6 だよ。"},{"id":"MQ127","category":"分数の計算","topic":"分数の計算","question":"1/12 × 7/10 の答えはどれ？","choices":["7/120","-1/15","11/60","-23/120"],"answer":0,"explanation":"1/12 × 7/10 = 7/120 だよ。"},{"id":"MQ128","category":"分数の計算","topic":"分数の計算","question":"5/6 - 1/3 の答えはどれ？","choices":["1/4","1","1/2","0"],"answer":2,"explanation":"5/6 - 1/3 = 1/2 だよ。"},{"id":"MQ129","category":"分数の計算","topic":"分数の計算","question":"3/5 × 4/5 の答えはどれ？","choices":["73/100","49/50","-1/50","12/25"],"answer":3,"explanation":"3/5 × 4/5 = 12/25 だよ。"},{"id":"MQ130","category":"分数の計算","topic":"分数の計算","question":"1/3 × 1/3 の答えはどれ？","choices":["13/36","1/9","11/18","-5/36"],"answer":1,"explanation":"1/3 × 1/3 = 1/9 だよ。"},{"id":"MQ131","category":"分数の計算","topic":"分数の計算","question":"7/10 - 1/6 の答えはどれ？","choices":["31/30","79/120","8/15","1/30"],"answer":2,"explanation":"7/10 - 1/6 = 8/15 だよ。"},{"id":"MQ132","category":"分数の計算","topic":"分数の計算","question":"3/5 ÷ 1/5 の答えはどれ？","choices":["11/4","7/2","3","5/2"],"answer":2,"explanation":"3/5 ÷ 1/5 = 3 だよ。"},{"id":"MQ133","category":"分数の計算","topic":"分数の計算","question":"2/3 - 1/8 の答えはどれ？","choices":["13/24","19/24","25/24","5/12"],"answer":0,"explanation":"2/3 - 1/8 = 13/24 だよ。"},{"id":"MQ134","category":"分数の計算","topic":"分数の計算","question":"2/5 × 5/6 の答えはどれ？","choices":["7/12","-1/6","1/12","1/3"],"answer":3,"explanation":"2/5 × 5/6 = 1/3 だよ。"},{"id":"MQ135","category":"分数の計算","topic":"分数の計算","question":"1/2 + 1/6 の答えはどれ？","choices":["5/12","19/24","13/24","2/3"],"answer":3,"explanation":"1/2 + 1/6 = 2/3 だよ。"},{"id":"MQ136","category":"分数の計算","topic":"分数の計算","question":"4/5 + 3/4 の答えはどれ？","choices":["31/20","67/40","41/20","57/40"],"answer":0,"explanation":"4/5 + 3/4 = 31/20 だよ。"},{"id":"MQ137","category":"分数の計算","topic":"分数の計算","question":"5/6 ÷ 3/4 の答えはどれ？","choices":["49/36","29/18","10/9","11/18"],"answer":2,"explanation":"5/6 ÷ 3/4 = 10/9 だよ。"},{"id":"MQ138","category":"分数の計算","topic":"分数の計算","question":"5/6 ÷ 3/10 の答えはどれ？","choices":["191/72","209/72","25/9","59/18"],"answer":2,"explanation":"5/6 ÷ 3/10 = 25/9 だよ。"},{"id":"MQ139","category":"分数の計算","topic":"分数の計算","question":"2/5 × 1/5 の答えはどれ？","choices":["-17/100","41/200","-9/200","2/25"],"answer":3,"explanation":"2/5 × 1/5 = 2/25 だよ。"},{"id":"MQ140","category":"分数の計算","topic":"分数の計算","question":"2/3 + 1/10 の答えはどれ？","choices":["19/15","4/15","107/120","23/30"],"answer":3,"explanation":"2/3 + 1/10 = 23/30 だよ。"},{"id":"MQ141","category":"分数の計算","topic":"分数の計算","question":"3/4 - 1/5 の答えはどれ？","choices":["17/40","3/10","11/20","27/40"],"answer":2,"explanation":"3/4 - 1/5 = 11/20 だよ。"},{"id":"MQ142","category":"分数の計算","topic":"分数の計算","question":"1/8 ÷ 2/3 の答えはどれ？","choices":["-5/16","-1/16","1/16","3/16"],"answer":3,"explanation":"1/8 ÷ 2/3 = 3/16 だよ。"},{"id":"MQ143","category":"分数の計算","topic":"分数の計算","question":"7/10 × 3/5 の答えはどれ？","choices":["17/100","-2/25","21/50","67/100"],"answer":2,"explanation":"7/10 × 3/5 = 21/50 だよ。"},{"id":"MQ144","category":"分数の計算","topic":"分数の計算","question":"1/2 - 1/3 の答えはどれ？","choices":["1/6","2/3","7/24","-1/3"],"answer":0,"explanation":"1/2 - 1/3 = 1/6 だよ。"},{"id":"MQ145","category":"分数の計算","topic":"分数の計算","question":"4/5 ÷ 1/4 の答えはどれ？","choices":["37/10","16/5","133/40","69/20"],"answer":1,"explanation":"4/5 ÷ 1/4 = 16/5 だよ。"},{"id":"MQ146","category":"分数の計算","topic":"分数の計算","question":"2/3 ÷ 1/6 の答えはどれ？","choices":["17/4","4","33/8","7/2"],"answer":1,"explanation":"2/3 ÷ 1/6 = 4 だよ。"},{"id":"MQ147","category":"分数の計算","topic":"分数の計算","question":"1/4 × 1/4 の答えはどれ？","choices":["-1/16","-7/16","3/16","1/16"],"answer":3,"explanation":"1/4 × 1/4 = 1/16 だよ。"},{"id":"MQ148","category":"分数の計算","topic":"分数の計算","question":"1/2 + 2/3 の答えはどれ？","choices":["17/12","5/3","7/6","31/24"],"answer":2,"explanation":"1/2 + 2/3 = 7/6 だよ。"},{"id":"MQ149","category":"分数の計算","topic":"分数の計算","question":"7/12 × 1/2 の答えはどれ？","choices":["7/24","19/24","5/12","-5/24"],"answer":0,"explanation":"7/12 × 1/2 = 7/24 だよ。"},{"id":"MQ150","category":"分数の計算","topic":"分数の計算","question":"2/5 × 1/3 の答えはどれ？","choices":["2/15","31/120","-11/30","-7/60"],"answer":0,"explanation":"2/5 × 1/3 = 2/15 だよ。"},{"id":"MQ151","category":"分数の計算","topic":"分数の計算","question":"7/10 ÷ 2/3 の答えはどれ？","choices":["13/10","37/40","11/20","21/20"],"answer":3,"explanation":"7/10 ÷ 2/3 = 21/20 だよ。"},{"id":"MQ152","category":"分数の計算","topic":"分数の計算","question":"4/5 ÷ 1/3 の答えはどれ？","choices":["53/20","12/5","101/40","43/20"],"answer":1,"explanation":"4/5 ÷ 1/3 = 12/5 だよ。"},{"id":"MQ153","category":"分数の計算","topic":"分数の計算","question":"1/4 + 1/2 の答えはどれ？","choices":["1/4","3/4","7/8","1/2"],"answer":1,"explanation":"1/4 + 1/2 = 3/4 だよ。"},{"id":"MQ154","category":"分数の計算","topic":"分数の計算","question":"1/6 + 7/8 の答えはどれ？","choices":["25/24","19/24","37/24","13/24"],"answer":0,"explanation":"1/6 + 7/8 = 25/24 だよ。"},{"id":"MQ155","category":"分数の計算","topic":"分数の計算","question":"11/12 × 4/5 の答えはどれ？","choices":["37/30","11/15","59/60","7/30"],"answer":1,"explanation":"11/12 × 4/5 = 11/15 だよ。"},{"id":"MQ156","category":"分数の計算","topic":"分数の計算","question":"3/4 - 2/5 の答えはどれ？","choices":["3/5","7/20","9/40","-3/20"],"answer":1,"explanation":"3/4 - 2/5 = 7/20 だよ。"},{"id":"MQ157","category":"分数の計算","topic":"分数の計算","question":"1/2 ÷ 1/6 の答えはどれ？","choices":["25/8","3","7/2","13/4"],"answer":1,"explanation":"1/2 ÷ 1/6 = 3 だよ。"},{"id":"MQ158","category":"分数の計算","topic":"分数の計算","question":"1/12 × 2/3 の答えはどれ？","choices":["-4/9","1/18","5/9","-7/36"],"answer":1,"explanation":"1/12 × 2/3 = 1/18 だよ。"},{"id":"MQ159","category":"分数の計算","topic":"分数の計算","question":"1/3 ÷ 1/2 の答えはどれ？","choices":["2/3","19/24","13/24","5/12"],"answer":0,"explanation":"1/3 ÷ 1/2 = 2/3 だよ。"},{"id":"MQ160","category":"分数の計算","topic":"分数の計算","question":"2/3 + 1/10 の答えはどれ？","choices":["61/60","23/30","19/15","4/15"],"answer":1,"explanation":"2/3 + 1/10 = 23/30 だよ。"},{"id":"MQ161","category":"約分","topic":"約分","question":"3/24 を約分した分数はどれ？","choices":["1/8","1/24","1/6","3/8"],"answer":0,"explanation":"3 と 24 の最大公約数は 3。分子と分母を 3 で割ると 1/8 だよ。"},{"id":"MQ162","category":"約分","topic":"約分","question":"5/20 を約分した分数はどれ？","choices":["1/20","1/4","3/10","5/4"],"answer":1,"explanation":"5 と 20 の最大公約数は 5。分子と分母を 5 で割ると 1/4 だよ。"},{"id":"MQ163","category":"約分","topic":"約分","question":"9/21 を約分した分数はどれ？","choices":["10/21","3/7","1/7","9/7"],"answer":1,"explanation":"9 と 21 の最大公約数は 3。分子と分母を 3 で割ると 3/7 だよ。"},{"id":"MQ164","category":"約分","topic":"約分","question":"22/30 を約分した分数はどれ？","choices":["11/30","23/30","22/15","11/15"],"answer":3,"explanation":"22 と 30 の最大公約数は 2。分子と分母を 2 で割ると 11/15 だよ。"},{"id":"MQ165","category":"約分","topic":"約分","question":"12/30 を約分した分数はどれ？","choices":["12/5","1/15","2/5","13/30"],"answer":2,"explanation":"12 と 30 の最大公約数は 6。分子と分母を 6 で割ると 2/5 だよ。"},{"id":"MQ166","category":"約分","topic":"約分","question":"4/20 を約分した分数はどれ？","choices":["4/5","1/4","1/20","1/5"],"answer":3,"explanation":"4 と 20 の最大公約数は 4。分子と分母を 4 で割ると 1/5 だよ。"},{"id":"MQ167","category":"約分","topic":"約分","question":"9/27 を約分した分数はどれ？","choices":["1/27","3","10/27","1/3"],"answer":3,"explanation":"9 と 27 の最大公約数は 9。分子と分母を 9 で割ると 1/3 だよ。"},{"id":"MQ168","category":"約分","topic":"約分","question":"6/28 を約分した分数はどれ？","choices":["1/4","3/14","3/7","3/28"],"answer":1,"explanation":"6 と 28 の最大公約数は 2。分子と分母を 2 で割ると 3/14 だよ。"},{"id":"MQ169","category":"約分","topic":"約分","question":"16/20 を約分した分数はどれ？","choices":["1/5","17/20","4/5","16/5"],"answer":2,"explanation":"16 と 20 の最大公約数は 4。分子と分母を 4 で割ると 4/5 だよ。"},{"id":"MQ170","category":"約分","topic":"約分","question":"14/30 を約分した分数はどれ？","choices":["1/2","14/15","7/30","7/15"],"answer":3,"explanation":"14 と 30 の最大公約数は 2。分子と分母を 2 で割ると 7/15 だよ。"},{"id":"MQ171","category":"約分","topic":"約分","question":"10/15 を約分した分数はどれ？","choices":["2/3","11/15","10/3","2/15"],"answer":0,"explanation":"10 と 15 の最大公約数は 5。分子と分母を 5 で割ると 2/3 だよ。"},{"id":"MQ172","category":"約分","topic":"約分","question":"14/24 を約分した分数はどれ？","choices":["7/12","7/24","7/6","5/8"],"answer":0,"explanation":"14 と 24 の最大公約数は 2。分子と分母を 2 で割ると 7/12 だよ。"},{"id":"MQ173","category":"約分","topic":"約分","question":"14/21 を約分した分数はどれ？","choices":["2/21","5/7","2/3","14/3"],"answer":2,"explanation":"14 と 21 の最大公約数は 7。分子と分母を 7 で割ると 2/3 だよ。"},{"id":"MQ174","category":"約分","topic":"約分","question":"26/28 を約分した分数はどれ？","choices":["13/14","13/7","27/28","13/28"],"answer":0,"explanation":"26 と 28 の最大公約数は 2。分子と分母を 2 で割ると 13/14 だよ。"},{"id":"MQ175","category":"約分","topic":"約分","question":"8/20 を約分した分数はどれ？","choices":["1/10","2/5","8/5","9/20"],"answer":1,"explanation":"8 と 20 の最大公約数は 4。分子と分母を 4 で割ると 2/5 だよ。"},{"id":"MQ176","category":"約分","topic":"約分","question":"8/12 を約分した分数はどれ？","choices":["1/6","3/4","8/3","2/3"],"answer":3,"explanation":"8 と 12 の最大公約数は 4。分子と分母を 4 で割ると 2/3 だよ。"},{"id":"MQ177","category":"約分","topic":"約分","question":"25/30 を約分した分数はどれ？","choices":["5/6","25/6","1/6","13/15"],"answer":0,"explanation":"25 と 30 の最大公約数は 5。分子と分母を 5 で割ると 5/6 だよ。"},{"id":"MQ178","category":"約分","topic":"約分","question":"18/20 を約分した分数はどれ？","choices":["9/5","19/20","9/10","9/20"],"answer":2,"explanation":"18 と 20 の最大公約数は 2。分子と分母を 2 で割ると 9/10 だよ。"},{"id":"MQ179","category":"約分","topic":"約分","question":"15/21 を約分した分数はどれ？","choices":["5/7","5/21","16/21","15/7"],"answer":0,"explanation":"15 と 21 の最大公約数は 3。分子と分母を 3 で割ると 5/7 だよ。"},{"id":"MQ180","category":"約分","topic":"約分","question":"12/14 を約分した分数はどれ？","choices":["12/7","13/14","3/7","6/7"],"answer":3,"explanation":"12 と 14 の最大公約数は 2。分子と分母を 2 で割ると 6/7 だよ。"},{"id":"MQ181","category":"約分","topic":"約分","question":"3/21 を約分した分数はどれ？","choices":["1/21","3/7","1/7","4/21"],"answer":2,"explanation":"3 と 21 の最大公約数は 3。分子と分母を 3 で割ると 1/7 だよ。"},{"id":"MQ182","category":"約分","topic":"約分","question":"12/28 を約分した分数はどれ？","choices":["3/7","13/28","12/7","3/28"],"answer":0,"explanation":"12 と 28 の最大公約数は 4。分子と分母を 4 で割ると 3/7 だよ。"},{"id":"MQ183","category":"約分","topic":"約分","question":"4/12 を約分した分数はどれ？","choices":["1/3","1/12","5/12","4/3"],"answer":0,"explanation":"4 と 12 の最大公約数は 4。分子と分母を 4 で割ると 1/3 だよ。"},{"id":"MQ184","category":"約分","topic":"約分","question":"5/10 を約分した分数はどれ？","choices":["1/2","1/10","5/2","3/5"],"answer":0,"explanation":"5 と 10 の最大公約数は 5。分子と分母を 5 で割ると 1/2 だよ。"},{"id":"MQ185","category":"約分","topic":"約分","question":"16/28 を約分した分数はどれ？","choices":["17/28","16/7","4/7","1/7"],"answer":2,"explanation":"16 と 28 の最大公約数は 4。分子と分母を 4 で割ると 4/7 だよ。"},{"id":"MQ186","category":"約分","topic":"約分","question":"4/26 を約分した分数はどれ？","choices":["5/26","1/13","2/13","4/13"],"answer":2,"explanation":"4 と 26 の最大公約数は 2。分子と分母を 2 で割ると 2/13 だよ。"},{"id":"MQ187","category":"約分","topic":"約分","question":"3/27 を約分した分数はどれ？","choices":["1/9","1/27","4/27","1/3"],"answer":0,"explanation":"3 と 27 の最大公約数は 3。分子と分母を 3 で割ると 1/9 だよ。"},{"id":"MQ188","category":"約分","topic":"約分","question":"8/14 を約分した分数はどれ？","choices":["8/7","4/7","9/14","2/7"],"answer":1,"explanation":"8 と 14 の最大公約数は 2。分子と分母を 2 で割ると 4/7 だよ。"},{"id":"MQ189","category":"約分","topic":"約分","question":"4/28 を約分した分数はどれ？","choices":["1/28","4/7","5/28","1/7"],"answer":3,"explanation":"4 と 28 の最大公約数は 4。分子と分母を 4 で割ると 1/7 だよ。"},{"id":"MQ190","category":"約分","topic":"約分","question":"20/28 を約分した分数はどれ？","choices":["5/28","3/4","20/7","5/7"],"answer":3,"explanation":"20 と 28 の最大公約数は 4。分子と分母を 4 で割ると 5/7 だよ。"},{"id":"MQ191","category":"約分","topic":"約分","question":"10/12 を約分した分数はどれ？","choices":["5/6","11/12","5/12","5/3"],"answer":0,"explanation":"10 と 12 の最大公約数は 2。分子と分母を 2 で割ると 5/6 だよ。"},{"id":"MQ192","category":"約分","topic":"約分","question":"6/14 を約分した分数はどれ？","choices":["1/2","3/14","6/7","3/7"],"answer":3,"explanation":"6 と 14 の最大公約数は 2。分子と分母を 2 で割ると 3/7 だよ。"},{"id":"MQ193","category":"約分","topic":"約分","question":"24/28 を約分した分数はどれ？","choices":["6/7","3/14","24/7","25/28"],"answer":0,"explanation":"24 と 28 の最大公約数は 4。分子と分母を 4 で割ると 6/7 だよ。"},{"id":"MQ194","category":"約分","topic":"約分","question":"10/25 を約分した分数はどれ？","choices":["2/25","11/25","2","2/5"],"answer":3,"explanation":"10 と 25 の最大公約数は 5。分子と分母を 5 で割ると 2/5 だよ。"},{"id":"MQ195","category":"約分","topic":"約分","question":"15/18 を約分した分数はどれ？","choices":["5/6","5/2","5/18","8/9"],"answer":0,"explanation":"15 と 18 の最大公約数は 3。分子と分母を 3 で割ると 5/6 だよ。"},{"id":"MQ196","category":"約分","topic":"約分","question":"2/28 を約分した分数はどれ？","choices":["3/28","1/14","1/7","1/28"],"answer":1,"explanation":"2 と 28 の最大公約数は 2。分子と分母を 2 で割ると 1/14 だよ。"},{"id":"MQ197","category":"約分","topic":"約分","question":"15/30 を約分した分数はどれ？","choices":["1/2","1/30","8/15","15/2"],"answer":0,"explanation":"15 と 30 の最大公約数は 15。分子と分母を 15 で割ると 1/2 だよ。"},{"id":"MQ198","category":"約分","topic":"約分","question":"2/10 を約分した分数はどれ？","choices":["2/5","1/5","3/10","1/10"],"answer":1,"explanation":"2 と 10 の最大公約数は 2。分子と分母を 2 で割ると 1/5 だよ。"},{"id":"MQ199","category":"約分","topic":"約分","question":"10/18 を約分した分数はどれ？","choices":["11/18","5/18","10/9","5/9"],"answer":3,"explanation":"10 と 18 の最大公約数は 2。分子と分母を 2 で割ると 5/9 だよ。"},{"id":"MQ200","category":"約分","topic":"約分","question":"26/30 を約分した分数はどれ？","choices":["13/30","26/15","9/10","13/15"],"answer":3,"explanation":"26 と 30 の最大公約数は 2。分子と分母を 2 で割ると 13/15 だよ。"}]
+let dailyQuestions = [];
+
+let current = 0;
+let correct = 0;
+let points = 0;
+let records = [];
+let answered = false;
+let studentCode = "";
+let resultSaved = false;
+
+const $ = id => document.getElementById(id);
+function showScreen(name){
+  ["start-screen","quiz-screen","result-screen","mypage-screen"].forEach(id => $(id).classList.add("hidden"));
+  $(name).classList.remove("hidden");
+}
+function startGame(){
+  const enteredCode = $("student-code").value.trim();
+  if(!/^[1-3][1-9][0-9]{2}$/.test(enteredCode)){
+    $("code-error").textContent = "4桁で入力してね（例：1年1組1番なら1101）";
+    $("student-code").focus();
+    return;
+  }
+  studentCode = enteredCode;
+  $("code-error").textContent = "";
+  $("result-student-code").textContent = studentCode;
+  current = 0; correct = 0; points = 0; records = []; answered = false; resultSaved = false;
+  // 5分野から1問ずつランダムに選ぶ
+  const categories = [...new Set(questionBank.map(q => q.category))];
+  dailyQuestions = categories.map(category => {
+    const pool = questionBank.filter(q => q.category === category);
+    return pool[Math.floor(Math.random() * pool.length)];
+  });
+  // 出題順も毎回ランダムにする
+  dailyQuestions.sort(() => Math.random() - 0.5);
+  $("live-points").textContent = points;
+  showScreen("quiz-screen");
+  renderQuestion();
+}
+function renderQuestion(){
+  answered = false;
+  const q = dailyQuestions[current];
+  $("progress-label").textContent = `QUESTION ${current + 1} / ${dailyQuestions.length}`;
+  $("progress-bar").style.width = `${((current + 1) / dailyQuestions.length) * 100}%`;
+  $("topic").textContent = `MISSION ${String(current + 1).padStart(2, "0")}｜${q.category || q.topic}`;
+  $("question").textContent = q.question;
+  $("feedback").className = "feedback";
+  $("feedback").textContent = "";
+  $("next-btn").style.display = "none";
+  $("next-btn").textContent = current === dailyQuestions.length - 1 ? "結果を見る ▶" : "次の問題へ ▶";
+  const choices = $("choices");
+  choices.innerHTML = "";
+  q.choices.forEach((choice, index) => {
+    const button = document.createElement("button");
+    button.className = "choice";
+    button.textContent = `${["A","B","C","D"][index]}　${choice}`;
+    button.addEventListener("click", () => chooseAnswer(index));
+    choices.appendChild(button);
+  });
+}
+function chooseAnswer(index){
+  if(answered) return;
+  answered = true;
+  const q = dailyQuestions[current];
+  const isCorrect = index === q.answer;
+  if(isCorrect){ correct++; points += 10; }
+  records.push({question:q.question, selected:q.choices[index], answer:q.choices[q.answer], isCorrect, explanation:q.explanation});
+  $("live-points").textContent = points;
+  [...$("choices").children].forEach((button, i) => {
+    button.disabled = true;
+    if(i === q.answer) button.classList.add("correct");
+    else if(i === index) button.classList.add("wrong");
+  });
+  const feedback = $("feedback");
+  feedback.className = `feedback show ${isCorrect ? "good" : "bad"}`;
+  feedback.innerHTML = `<strong>${isCorrect ? "🎉 正解！ +10ポイント" : "🔍 おしい！ 正解を確認しよう"}</strong>${q.explanation}`;
+  $("next-btn").style.display = "inline-block";
+}
+function localDateKey(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function loadStudentData(code){
+  try {
+    const all = JSON.parse(localStorage.getItem("mathQuestStudentRecords") || "{}");
+    return all[code] || {totalPoints:0, challengeCount:0, perfectStreak:0, bestScore:0, lastPerfectDate:"", history:[]};
+  } catch(e) {
+    return {totalPoints:0, challengeCount:0, perfectStreak:0, bestScore:0, lastPerfectDate:"", history:[]};
+  }
+}
+function saveResultAndRender(){
+  const all = JSON.parse(localStorage.getItem("mathQuestStudentRecords") || "{}");
+  const data = loadStudentData(studentCode);
+  const today = localDateKey();
+  data.totalPoints += points;
+  data.challengeCount += 1;
+  data.bestScore = Math.max(data.bestScore, correct);
+  if(correct === 5){
+    if(data.lastPerfectDate !== today){
+      const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+      const yKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth()+1).padStart(2,"0")}-${String(yesterday.getDate()).padStart(2,"0")}`;
+      data.perfectStreak = data.lastPerfectDate === yKey ? data.perfectStreak + 1 : 1;
+      data.lastPerfectDate = today;
+    }
+  } else {
+    data.perfectStreak = 0;
+  }
+  data.history.unshift({date:today, correct:correct, points:points});
+  data.history = data.history.slice(0,20);
+  all[studentCode] = data;
+  localStorage.setItem("mathQuestStudentRecords", JSON.stringify(all));
+  $("total-points").textContent = `${data.totalPoints} pt`;
+  $("challenge-count").textContent = `${data.challengeCount} 回`;
+  $("perfect-streak").textContent = `${data.perfectStreak} 回`;
+  $("best-score").textContent = `${data.bestScore} / 5`;
+  const history = $("history-list"); history.innerHTML = "<strong>最近の挑戦（最大20件）</strong>";
+  data.history.slice(0,5).forEach(item => {
+    const row = document.createElement("div"); row.className = "history-row";
+    row.textContent = `${item.date}｜${item.correct}/5問正解｜+${item.points} pt`;
+    history.appendChild(row);
+  });
+}
+
+function openMyPage(){
+  const enteredCode = $("student-code").value.trim();
+  if(!/^[1-3][1-9][0-9]{2}$/.test(enteredCode)){
+    $("code-error").textContent = "先に4桁コードを入力してね（例：1101）";
+    $("student-code").focus();
+    return;
+  }
+  studentCode = enteredCode;
+  renderMyPage();
+  showScreen("mypage-screen");
+}
+function renderMyPage(){
+  const data = loadStudentData(studentCode);
+  $("mypage-code").textContent = studentCode;
+  $("mypage-total").textContent = `${data.totalPoints || 0} pt`;
+  $("mypage-count").textContent = `${data.challengeCount || 0} 回`;
+  $("mypage-streak").textContent = `${data.perfectStreak || 0} 回`;
+  $("mypage-best").textContent = `${data.bestScore || 0} / 5`;
+  const history = $("mypage-history");
+  history.innerHTML = "";
+  if(!data.history || data.history.length === 0){
+    history.textContent = "まだ挑戦履歴がないよ。まずは毎日のチャレンジに挑戦してみよう！";
+  } else {
+    data.history.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "history-row";
+      row.textContent = `${item.date}｜${item.correct}/5問正解｜+${item.points} pt`;
+      history.appendChild(row);
+    });
+  }
+}
+
+function finishGame(){
+  if(resultSaved) return;
+  resultSaved = true;
+  try { saveResultAndRender(); }
+  catch(e) { alert("記録を保存できませんでした。このブラウザの保存機能が制限されている可能性があります。"); }
+  $("correct-count").textContent = correct;
+  $("earned-points").textContent = points;
+  $("accuracy").textContent = correct * 20;
+  $("result-message").textContent =
+    correct === 5 ? "見事、事件解決！パーフェクト探偵だ！" :
+    correct >= 3 ? "いい調子！あと少しで事件の真相にたどり着けそう！" :
+    "挑戦おつかれさま！解説を読んで、次の事件に備えよう。";
+  $("review-list").innerHTML = "";
+  records.forEach((r, i) => {
+    const item = document.createElement("div");
+    item.className = "review-item";
+    const status = r.isCorrect ? "○ 正解" : "× 不正解";
+    item.innerHTML = `<strong>${i+1}. ${status}</strong><br>${r.question}<br><small>あなたの答え：${r.selected} ／ 正解：${r.answer}<br>${r.explanation}</small>`;
+    $("review-list").appendChild(item);
+  });
+  showScreen("result-screen");
+}
+$("start-btn").addEventListener("click", startGame);
+$("mypage-open-btn").addEventListener("click", openMyPage);
+$("mypage-result-btn").addEventListener("click", () => { renderMyPage(); showScreen("mypage-screen"); });
+$("mypage-back-btn").addEventListener("click", () => showScreen("start-screen"));
+$("student-code").addEventListener("input", () => {
+  $("student-code").value = $("student-code").value.replace(/\D/g, "").slice(0, 4);
+  $("code-error").textContent = "";
+});
+$("student-code").addEventListener("keydown", event => {
+  if(event.key === "Enter") startGame();
+});
+$("next-btn").addEventListener("click", () => {
+  if(current < dailyQuestions.length - 1){ current++; renderQuestion(); }
+  else finishGame();
+});
+$("retry-btn").addEventListener("click", startGame);
+</script>
+</body>
+</html>
