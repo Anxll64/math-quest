@@ -188,6 +188,8 @@
         <h3>📁 今回の捜査記録</h3>
         <div id="review-list"></div>
       </div>
+      <button class="primary" id="report-result-btn" style="margin:10px 0 14px;background:#25845e;box-shadow:0 4px 0 #176344">📨 先生に結果を報告する</button><br>
+      <p class="storage-note">※報告ボタンを押すと、Microsoft Formsが開きます。4桁番号・挑戦日・正解数・獲得ポイントを入力して送信してください。</p>
       <button class="secondary" id="mypage-result-btn">📚 マイページを見る</button><br>
       <button class="primary" id="retry-btn">もう一度挑戦する ↻</button>
     </section>
@@ -387,6 +389,9 @@ $("student-code").addEventListener("keydown", event => {
 $("next-btn").addEventListener("click", () => {
   if(current < dailyQuestions.length - 1){ current++; renderQuestion(); }
   else finishGame();
+});
+$("report-result-btn").addEventListener("click", () => {
+  window.open("https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=eMW5wqJU-kmFM_tYFhTYGpS3GIfQa4FJl97WS_LaecdUOTNQMlNPV1BTRzNXUDNHT0UzTE5XRDE4SS4u", "_blank", "noopener,noreferrer");
 });
 $("retry-btn").addEventListener("click", startGame);
 </script>
